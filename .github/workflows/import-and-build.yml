@@ -19,7 +19,8 @@ jobs:
             mkdir -p /tmp/arikpresence-import
             unzip -o ArikPresence-Android-Project.zip -d /tmp/arikpresence-import
             cp -a /tmp/arikpresence-import/ArikPresence/. .
-            rm ArikPresence-Android-Project.zip
+            rm -f .github/workflows/build.yml
+            rm -f ArikPresence-Android-Project.zip
           fi
       - name: Commit extracted project
         run: |
