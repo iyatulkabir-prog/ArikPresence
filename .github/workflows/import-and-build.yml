@@ -1,0 +1,49 @@
+name: Import project and build APK
+on:
+  push:
+    paths:
+      - 'ArikPresence-Android-Project.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract uploaded project
+        run: |
+          if [ -f ArikPresence-Android-Project.zip ]; then
+            mkdir -p /tmp/arikpresence-import
+            unzip -o ArikPresence-Android-Project.zip -d /tmp/arikpresence-import
+            cp -a /tmp/arikpresence-import/ArikPresence/. .
+            rm ArikPresence-Android-Project.zip
+          fi
+      - name: Commit extracted project
+        run: |
+          if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -A
+            git commit -m 'Import ArikPresence Android project'
+            git push
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build debug APK
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArikPresence-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
