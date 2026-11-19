@@ -1,25 +1,19 @@
 # ArikPresence
 
-Android-only custom Discord Rich Presence app using the same Android IPC approach as LastWave Native.
+An Android app for configuring a custom Discord Rich Presence through Discord's Android RPC service.
 
 ## Build
-Open this folder in Android Studio (JDK 17, Android SDK 35), allow Gradle sync, then Build > Build APK(s).
 
-## Setup
-1. Create an application in the Discord Developer Portal: https://discord.com/developers/applications
-2. Copy its Application ID into ArikPresence.
-3. Install/open Discord Android and sign in.
-4. Enter your activity fields and tap Start.
+The GitHub Actions workflow **Android build** runs a clean Gradle build and uploads the debug APK as an artifact.
 
-Image fields accept HTTPS URLs. Discord may not resolve arbitrary URLs on every client; test with artwork URLs reachable without authentication.
+## Requirements and limitations
 
-## Technical note
-The transport follows LastWave Native's `DiscordIpcTransport`: it discovers Discord's exported `com.discord.socialsdk.rpc.IDiscordRpcService`, binds with an explicit component, calls `IDiscordRpcService.connect(applicationId, "1", callback)`, and sends a `SET_ACTIVITY` JSON frame over `IDiscordRpcConnection`.
+- Android 8.0 (API 26) or newer.
+- Discord for Android must be installed and signed in.
+- Discord's Android RPC service is an unofficial integration point and may change between Discord releases.
+- A Discord Application ID is required for Rich Presence assets and activity attribution. Create an application in the Discord Developer Portal and use its Application ID in the app.
+- Large/small image values must be valid asset keys configured on that Discord application; arbitrary image URLs are not automatically uploaded to Discord.
 
-This is an unofficial integration point and can stop working if Discord changes its Android service or restricts access. The project has not been device-tested in this environment.
+## Privacy
 
-## Source and license
-The Android Binder RPC interface and transport design are based on LastWave Native:
-https://github.com/Clash-Projects/LastWave-Native
-
-LastWave Native is GPL-3.0. See `LICENSE-LASTWAVE` for the license text. This project is distributed under GPL-3.0 because it incorporates/derives from that implementation.
+ArikPresence does not ask for a Discord password, user token, or QR login. It communicates with the installed Discord app through Android's bound-service interface.
